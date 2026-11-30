@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEURA//2077 — нейроинтерфейс нового поколения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080F;--g:#39FF14;--p:#A855F7;--tx:#E8ECF4;--mut:#8D93A8;--glass:rgba(255,255,255,.04);--line:rgba(57,255,20,.22);
+--grad:linear-gradient(120deg,#39FF14,#A855F7);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.65 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Orbitron,'Space Grotesk',sans-serif;margin:0;line-height:1.1;letter-spacing:.02em}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+a{color:inherit;text-decoration:none}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.grid{position:fixed;left:-10%;right:-10%;bottom:-20%;height:75vh;z-index:0;pointer-events:none;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;
+transform:perspective(500px) rotateX(62deg);mask-image:linear-gradient(transparent,#000 70%);-webkit-mask-image:linear-gradient(transparent,#000 70%);opacity:.5}
+main,header,footer{position:relative;z-index:1}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+section{padding:110px 0}
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);background:rgba(8,8,15,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font:900 18px Orbitron,sans-serif;letter-spacing:.12em}.logo b{color:var(--g);text-shadow:0 0 12px var(--g)}
+.links{display:flex;gap:30px;font:400 13px 'JetBrains Mono',monospace;color:var(--mut)}
+.links a{transition:.2s}.links a:hover,.links a.on{color:var(--g);text-shadow:0 0 10px var(--g)}
+.burger{display:none;background:none;border:1px solid var(--line);color:var(--g);width:42px;height:42px;border-radius:8px;font-size:20px;cursor:pointer}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border:1px solid var(--g);color:var(--g);background:transparent;font:700 13px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:4px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:.25s}
+.btn:hover{background:var(--g);color:#000;box-shadow:0 0 28px rgba(57,255,20,.7),0 0 60px rgba(57,255,20,.3)}
+.btn.alt{border-color:var(--p);color:var(--p)}.btn.alt:hover{background:var(--p);color:#fff;box-shadow:0 0 28px rgba(168,85,247,.8),0 0 60px rgba(168,85,247,.35)}
+/* hero */
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:110px}
+.tag{display:inline-block;border:1px solid var(--line);background:var(--glass);padding:6px 14px;border-radius:99px;font-size:12px;color:var(--g);margin-bottom:26px}
+.tag i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);margin-right:8px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+h1{font-size:clamp(40px,8.5vw,108px);font-weight:900}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;overflow:hidden;opacity:.8}
+.glitch::before{color:var(--g);animation:gl1 4s infinite steps(1)}
+.glitch::after{color:var(--p);animation:gl2 4s infinite steps(1)}
+@keyframes gl1{0%,92%,100%{clip-path:inset(0 0 100% 0);transform:none}93%{clip-path:inset(15% 0 60% 0);transform:translate(-4px,0)}96%{clip-path:inset(60% 0 10% 0);transform:translate(3px,0)}}
+@keyframes gl2{0%,92%,100%{clip-path:inset(0 0 100% 0);transform:none}94%{clip-path:inset(55% 0 20% 0);transform:translate(4px,0)}97%{clip-path:inset(10% 0 70% 0);transform:translate(-3px,0)}}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:560px;color:var(--mut);font-size:18px;margin:26px 0 38px}
+.cta{display:flex;gap:16px;flex-wrap:wrap}
+.orb{position:absolute;right:-6%;top:50%;width:min(520px,60vw);aspect-ratio:1;margin-top:-260px;border-radius:50%;z-index:-1;
+background:radial-gradient(circle at 35% 35%,rgba(57,255,20,.35),rgba(168,85,247,.28) 45%,transparent 70%);filter:blur(30px);animation:float 9s ease-in-out infinite}
+@keyframes float{50%{translate:0 -24px}}
+/* section heads */
+.eyebrow{font:400 12px 'JetBrains Mono',monospace;color:var(--p);letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
+h2{font-size:clamp(28px,4.6vw,52px);font-weight:700;margin-bottom:50px;max-width:760px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stat{background:rgba(8,8,15,.85);padding:34px 22px;text-align:center}
+.stat b{display:block;font:700 clamp(28px,4vw,44px) Orbitron,sans-serif}
+.stat span{font:400 12px 'JetBrains Mono',monospace;color:var(--mut)}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;perspective:1000px}
+.card{position:relative;padding:32px;border:1px solid rgba(255,255,255,.09);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:16px;transform-style:preserve-3d;transition:transform .15s,border-color .3s,box-shadow .3s;will-change:transform}
+.card:hover{border-color:var(--g);box-shadow:0 0 40px rgba(57,255,20,.15)}
+.card .ic{width:52px;height:52px;display:grid;place-items:center;border:1px solid var(--p);border-radius:12px;color:var(--p);font:700 20px 'JetBrains Mono',monospace;margin-bottom:22px;transform:translateZ(40px);box-shadow:0 0 20px rgba(168,85,247,.3)}
+.card h3{font-size:19px;margin-bottom:12px;transform:translateZ(30px)}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.card .sheen{position:absolute;inset:0;border-radius:16px;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(57,255,20,.12),transparent 60%);opacity:0;transition:.3s}
+.card:hover .sheen{opacity:1}
+/* terminal */
+.term{border:1px solid var(--line);border-radius:14px;background:rgba(5,5,10,.85);backdrop-filter:blur(10px);overflow:hidden;box-shadow:0 0 60px rgba(168,85,247,.12)}
+.term .bar{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font:400 12px 'JetBrains Mono',monospace;color:var(--mut)}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:var(--p)}.term .bar i:first-child{background:var(--g)}
+#log{height:280px;overflow:auto;padding:18px;font:400 14px/1.7 'JetBrains Mono',monospace}
+#log div{margin-bottom:8px}.u{color:var(--g)}.a{color:#d9c2ff}
+.in{display:flex;border-top:1px solid var(--line)}
+.in input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);padding:16px 18px;font:400 14px 'JetBrains Mono',monospace}
+.in button{border:0;border-left:1px solid var(--line);background:none;color:var(--g);padding:0 22px;cursor:pointer;font:700 13px 'JetBrains Mono',monospace}
+.in button:hover{background:rgba(57,255,20,.12)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{background:var(--glass);border:1px solid rgba(255,255,255,.12);color:var(--mut);padding:8px 14px;border-radius:99px;font:400 12px 'JetBrains Mono',monospace;cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--p);color:var(--p)}
+/* pricing */
+.plan{display:flex;flex-direction:column}
+.plan.hot{border-color:var(--p);box-shadow:0 0 50px rgba(168,85,247,.2)}
+.price{font:700 38px Orbitron,sans-serif;margin:14px 0 18px;transform:translateZ(30px)}.price small{font:400 13px 'JetBrains Mono',monospace;color:var(--mut)}
+.plan ul{list-style:none;margin:0 0 28px;padding:0;color:var(--mut);font-size:14px;flex:1}
+.plan li{padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.plan li::before{content:'▸ ';color:var(--g)}
+/* contact */
+.box{padding:clamp(28px,5vw,60px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,rgba(57,255,20,.06),rgba(168,85,247,.09));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center}
+.box h2{margin-inline:auto}
+.sub{display:flex;gap:12px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.sub input{flex:1;min-width:200px;padding:14px 16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);border-radius:4px;color:var(--tx);font:400 14px 'JetBrains Mono',monospace;outline:0}
+.sub input:focus{border-color:var(--g);box-shadow:0 0 16px rgba(57,255,20,.3)}
+#msg{min-height:24px;margin-top:18px;font:400 13px 'JetBrains Mono',monospace;color:var(--g)}
+footer{border-top:1px solid rgba(255,255,255,.07);padding:30px 0;color:var(--mut);font:400 12px 'JetBrains Mono',monospace}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in-v{opacity:1;transform:none}
+.sec{opacity:0;filter:blur(6px);transition:opacity .9s,filter .9s}.sec.in-v{opacity:1;filter:none}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}section{padding:80px 0}.orb{opacity:.6}
+.burger{display:block}.links{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:0;right:0;flex-direction:column;gap:0;background:rgba(8,8,15,.96);border-bottom:1px solid var(--line);max-height:0;overflow:hidden;transition:max-height .35s}
+.links.open{max-height:360px}.links a{padding:16px 22px;border-top:1px solid rgba(255,255,255,.06)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.sec{opacity:1;transform:none;filter:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas><div class="grid" id="grid"></div>
+
+<nav><div class="wrap">
+  <a href="#top" class="logo">NEURA<b>//</b>2077</a>
+  <div class="links" id="links">
+    <a href="#features">Возможности</a><a href="#demo">Демо</a><a href="#plans">Тарифы</a><a href="#join">Доступ</a>
+  </div>
+  <button class="burger" id="burger" aria-label="Меню">☰</button>
+</div></nav>
+
+<main id="top">
+<header class="hero"><div class="wrap">
+  <div class="orb" id="orb"></div>
+  <span class="tag mono"><i></i>СИСТЕМА ОНЛАЙН · v7.7.7</span>
+  <h1><span class="glitch" data-t="ДУМАЙ">ДУМАЙ</span><br><span class="grad">БЫСТРЕЕ</span><br><span class="glitch" data-t="СВЕТА">СВЕТА</span></h1>
+  <p class="lead">NEURA — нейроинтерфейс и ИИ-ядро, которое читает намерение раньше, чем вы сформулировали мысль. Города, сети и машины подстраиваются под вас.</p>
+  <div class="cta"><a href="#join" class="btn">Подключиться →</a><a href="#demo" class="btn alt">Запустить демо</a></div>
+</div></header>
+
+<section class="sec"><div class="wrap">
+  <div class="stats rv">
+    <div class="stat"><b class="grad" data-n="0.3" data-d="1">0</b><span>мс задержка отклика</span></div>
+    <div class="stat"><b class="grad" data-n="99.9" data-d="1">0</b><span>% точность намерений</span></div>
+    <div class="stat"><b class="grad" data-n="48" data-d="0">0</b><span>млн активных нод</span></div>
+    <div class="stat"><b class="grad" data-n="256" data-d="0">0</b><span>бит квантовое шифрование</span></div>
+  </div>
+</div></section>
+
+<section id="features" class="sec"><div class="wrap">
+  <div class="eyebrow rv">// 01 возможности</div>
+  <h2 class="rv">Ядро, которое <span class="grad">понимает</span> вас</h2>
+  <div class="cards">
+    <article class="card rv"><div class="sheen"></div><div class="ic">01</div><h3>Нейросвязь</h3><p>Прямое чтение паттернов активности без имплантов. Мысль превращается в команду за доли миллисекунды.</p></article>
+    <article class="card rv"><div class="sheen"></div><div class="ic">02</div><h3>Предсказание</h3><p>Модель строит цепочки ваших решений на несколько шагов вперёд и готовит ресурсы заранее.</p></article>
+    <article class="card rv"><div class="sheen"></div><div class="ic">03</div><h3>Ghost-защита</h3><p>Ваша личность в сети — анонимный квантовый слепок. Корпорации видят только шум.</p></article>
+  </div>
+</div></section>
+
+<section id="demo" class="sec"><div class="wrap">
+  <div class="eyebrow rv">// 02 интерактивное демо</div>
+  <h2 class="rv">Поговорите с <span class="grad">NEURA</span></h2>
+  <div class="term rv">
+    <div class="bar"><i></i><i></i><span>neura@core:~$ session #4471</span></div>
+    <div id="log" aria-live="polite"><div class="a">NEURA › Канал открыт. Задайте вопрос или выберите команду ниже.</div></div>
+    <div class="in"><input id="q" placeholder="введите запрос..." autocomplete="off"><button id="send">ОТПРАВИТЬ</button></div>
+  </div>
+  <div class="chips rv"><button class="chip">статус системы</button><button class="chip">кто ты?</button><button class="chip">защита данных</button><button class="chip">прогноз на 2077</button></div>
+</div></section>
+
+<section id="plans" class="sec"><div class="wrap">
+  <div class="eyebrow rv">// 03 тарифы</div>
+  <h2 class="rv">Выберите свой <span class="grad">уровень</span></h2>
+  <div class="cards">
+    <article class="card plan rv"><div class="sheen"></div><h3>Runner</h3><div class="price">0 ₡<small> /мес</small></div><ul><li>Базовое ядро NEURA</li><li>1 устройство</li><li>Сообщество</li></ul><button class="btn alt pick" data-p="Runner">Выбрать</button></article>
+    <article class="card plan hot rv"><div class="sheen"></div><h3>Netrunner</h3><div class="price grad">490 ₡<small> /мес</small></div><ul><li>Предиктивный режим</li><li>5 устройств</li><li>Ghost-защита</li><li>Приоритет 0.3 мс</li></ul><button class="btn pick" data-p="Netrunner">Выбрать</button></article>
+    <article class="card plan rv"><div class="sheen"></div><h3>Architect</h3><div class="price">1 990 ₡<small> /мес</small></div><ul><li>Выделенное ядро</li><li>Безлимит устройств</li><li>API и кастомные модели</li></ul><button class="btn alt pick" data-p="Architect">Выбрать</button></article>
+  </div>
+</div></section>
+
+<section id="join" class="sec"><div class="wrap">
+  <div class="box rv">
+    <div class="eyebrow">// 04 доступ</div>
+    <h2>Будущее уже <span class="grad">загружается</span></h2>
+    <form class="sub" id="f"><input id="em" type="email" placeholder="your@net.mail" required aria-label="Email"><button class="btn" type="submit">Войти в сеть</button></form>
+    <div id="msg"></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© 2077 NEURA CORP. Все права защищены.</span><a href="#top" style="color:var(--g)">↑ наверх</a></div></footer>
+
+<script>
+(function(){
+var $=function(s,c){return(c||document).querySelector(s)},$$=function(s,c){return[].slice.call((c||document).querySelectorAll(s))};
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* particles */
+var cv=$('#fx'),cx=cv.getContext('2d'),W,H,P=[],mx=-999,my=-999;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=[];var n=Math.min(70,Math.floor(W*H/22000));
+for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,c:Math.random()<.6?'57,255,20':'168,85,247'})}
+size();addEventListener('resize',size);
+addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY});
+(function loop(){cx.clearRect(0,0,W,H);
+for(var i=0;i<P.length;i++){var a=P[i];a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1;
+cx.fillStyle='rgba('+a.c+',.8)';cx.fillRect(a.x,a.y,2,2);
+for(var j=i+1;j<P.length;j++){var b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){cx.strokeStyle='rgba('+a.c+','+(.16*(1-d/120))+')';cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+var m=Math.hypot(a.x-mx,a.y-my);if(m<150){cx.strokeStyle='rgba(57,255,20,'+(.3*(1-m/150))+')';cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}}
+if(!reduce)requestAnimationFrame(loop)})();
+/* parallax */
+var grid=$('#grid'),orb=$('#orb'),tick=false;
+addEventListener('scroll',function(){if(tick||reduce)return;tick=true;requestAnimationFrame(function(){var y=scrollY;
+grid.style.transform='perspective(500px) rotateX(62deg) translateY('+(y*.12)+'px)';orb.style.transform='translateY('+(y*.25)+'px)';tick=false})},{passive:true});
+/* reveal + counters */
+function count(el){var t=+el.dataset.n,d=+el.dataset.d,s=performance.now();
+(function f(n){var k=Math.min(1,(n-s)/1400);el.textContent=(t*(1-Math.pow(1-k,3))).toFixed(d);if(k<1)requestAnimationFrame(f)})(s)}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;
+e.target.classList.add('in-v');$$('[data-n]',e.target).forEach(count);io.unobserve(e.target)})},{threshold:.15});
+$$('.rv,.sec').forEach(function(el,i){el.style.transitionDelay=(el.classList.contains('rv')?(i%3)*90:0)+'ms';io.observe(el)});
+/* 3D tilt */
+$$('.card').forEach(function(c){
+c.addEventListener('pointermove',function(e){if(e.pointerType==='touch'||reduce)return;var r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+c.style.transform='rotateY('+((x/r.width-.5)*14)+'deg) rotateX('+((.5-y/r.height)*14)+'deg) translateZ(6px)';
+c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px')});
+c.addEventListener('pointerleave',function(){c.style.transform=''})});
+/* nav */
+var links=$('#links');$('#burger').onclick=function(){links.classList.toggle('open')};
+$$('#links a').forEach(function(a){a.onclick=function(){links.classList.remove('open')}});
+var secs=$$('main section[id]'),ls=$$('#links a');
+addEventListener('scroll',function(){var cur='';secs.forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.4)cur='#'+s.id});
+ls.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')===cur)})},{passive:true});
+/* terminal */
+var log=$('#log'),q=$('#q'),R={
+'статус системы':'Ядро: ОНЛАЙН. Задержка 0.3 мс. Нод в сети: 48 000 000. Аномалий не обнаружено.',
+'кто ты?':'Я NEURA — распределённый ИИ-интерфейс. Я не заменяю вас. Я ускоряю вас.',
+'защита данных':'Каждый слепок личности шифруется 256-битным квантовым ключом и хранится только на ваших устройствах.',
+'прогноз на 2077':'Вероятность того, что дождь в Найт-Сити не прекратится: 97,4%. Рекомендую неоновый зонт.'};
+function add(cls,t){var d=document.createElement('div');d.className=cls;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function type(t){var d=add('a','NEURA › '),i=0,pre='NEURA › ';(function s(){d.textContent=pre+t.slice(0,++i);log.scrollTop=log.scrollHeight;if(i<t.length)setTimeout(s,reduce?0:18)})()}
+function ask(t){t=t.trim();if(!t)return;add('u','> '+t);var k=t.toLowerCase();
+setTimeout(function(){type(R[k]||'Запрос «'+t+'» принят. Анализирую 1,2 млн вариантов... Рекомендую уточнить намерение или выбрать готовую команду.')},300)}
+$('#send').onclick=function(){ask(q.value);q.value=''};
+q.addEventListener('keydown',function(e){if(e.key==='Enter'){ask(q.value);q.value=''}});
+$$('.chip').forEach(function(c){c.onclick=function(){ask(c.textContent)}});
+/* plans + form */
+var msg=$('#msg');
+$$('.pick').forEach(function(b){b.onclick=function(){$('#join').scrollIntoView({behavior:'smooth'});msg.textContent='> Выбран тариф '+b.dataset.p+'. Введите email, чтобы активировать.';$('#em').focus({preventScroll:true})}});
+$('#f').onsubmit=function(e){e.preventDefault();var v=$('#em').value;msg.textContent='> Соединение... ';
+setTimeout(function(){msg.textContent='> Доступ подтверждён для '+v+'. Добро пожаловать в сеть.'},700);this.reset()};
+})();
+</script>
+</body>
+</html>
